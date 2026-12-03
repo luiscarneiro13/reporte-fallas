@@ -45,6 +45,7 @@ use App\Http\Controllers\V1\AdminBranch\OwnerController;
 use App\Http\Controllers\V1\AdminBranch\ProjectController;
 use App\Http\Controllers\V1\AdminBranch\ServiceAreaController;
 use App\Http\Controllers\V1\AdminBranch\SparePartStatusController;
+use App\Http\Controllers\V1\AdminBranch\WellTestController;
 use App\Mail\ReportarFallaEmail;
 use App\Models\EquipmentType;
 use Illuminate\Support\Facades\Mail;
@@ -201,6 +202,8 @@ Route::middleware([
         Route::get('/equipos-excel', [EquipmentController::class, 'excel'])->name('equipment.excel');
         Route::get('/empleados-imprimir', [EmployeeController::class, 'impAll'])->name('employees.impAll');
         Route::get('/empleados-excel', [EmployeeController::class, 'excel'])->name('employees.excel');
+        Route::resource('/prueba-pozos', WellTestController::class)->names('admin.sucursal.well-tests');
+        Route::get('/prueba-pozos-excel', [WellTestController::class, 'export'])->name('well-tests.excel');
     });
 });
 

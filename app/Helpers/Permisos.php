@@ -192,5 +192,11 @@ class Permisos
         // Tasa diaria (histórico append-only) ['Super Admin' => 0, 'Admin' => 1, 'Supervisor' => 2, 'Coordinador' => 4]
         'Tasa Diaria Ver' => [0, 1, 2, 4],
         'Tasa Diaria Crear' => [0, 1, 2, 4],
+
+        // Prueba a Pozos (REG-PP-07) ['Super Admin' => 0, 'Admin' => 1, 'Supervisor' => 2, 'Coordinador' => 4]
+        'Prueba Pozos Ver' => [0, 1, 2, 4],
+        'Prueba Pozos Crear' => [0, 1, 2, 4],
+        'Prueba Pozos Editar' => [0, 1, 2, 4],
+        'Prueba Pozos Eliminar' => [0, 1, 2, 4],
     ];
 }

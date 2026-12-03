@@ -364,6 +364,13 @@ return [
             ]
         ],
         [
+            'text' => 'Prueba a Pozos',
+            'icon' => 'fas fa-oil-can',
+            'active' => ['v1/admin/prueba-pozos*'],
+            'route' => 'admin.sucursal.well-tests.index',
+            'can' => ['Prueba Pozos Ver'],
+        ],
+        [
             'text' => 'Recursos Humanos',
             'icon' => 'fas fa-users-cog',
             'route'  => '',

@@ -1,6 +1,6 @@
 @extends('adminlte::page')
 @section('title', 'Prueba a Pozos')
-@section('titleSup', 'Prueba a Pozos')
+@section('titleSup', 'Prueba a Pozos (TEST)')
 
 @section('content_header')
 @stop

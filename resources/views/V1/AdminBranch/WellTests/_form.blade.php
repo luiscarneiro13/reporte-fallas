@@ -21,30 +21,7 @@
     </div>
     <div class="card-body">
         <div class="row">
-            <div class="col-md-5 mb-3">
-                <label for="well_test_type_id">Tipo de Prueba <span class="text-danger">*</span></label>
-                <select
-                    name="well_test_type_id"
-                    id="well_test_type_id"
-                    required
-                    class="form-control @error('well_test_type_id') is-invalid @enderror"
-                >
-                    <option value="">-- Seleccione un tipo de prueba --</option>
-                    @foreach ($wellTestTypes ?? [] as $type)
-                        <option
-                            value="{{ $type->id }}"
-                            {{ (string) old('well_test_type_id', data_get($wellTest ?? null, 'well_test_type_id')) === (string) $type->id ? 'selected' : '' }}
-                        >
-                            {{ $type->name }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('well_test_type_id')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="col-md-7 mb-3">
+            <div class="col-12 mb-3">
                 <label for="project_id">Contrato (Proyecto)</label>
                 <select
                     name="project_id"
@@ -390,6 +367,41 @@
                     <span class="invalid-feedback">{{ $message }}</span>
                 @enderror
             </div>
+        </div>
+    </div>
+</div>
+
+{{-- Bloque 4: Selección de Tipo de Prueba --}}
+<div class="card card-outline card-primary">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-sliders-h mr-1" aria-hidden="true"></i> 4. Tipo de Prueba</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3 mb-md-0">
+                <label for="well_test_type_id">Tipo de Prueba <span class="text-danger">*</span></label>
+                <select
+                    name="well_test_type_id"
+                    id="well_test_type_id"
+                    required
+                    class="form-control @error('well_test_type_id') is-invalid @enderror"
+                >
+                    <option value="">-- Seleccione un tipo de prueba --</option>
+                    @foreach ($wellTestTypes ?? [] as $type)
+                        <option
+                            value="{{ $type->id }}"
+                            {{ (string) old('well_test_type_id', data_get($wellTest ?? null, 'well_test_type_id')) === (string) $type->id ? 'selected' : '' }}
+                        >
+                            {{ $type->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('well_test_type_id')
+                    <span class="invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+            <div class="col-md-4"></div>
+            <div class="col-md-4"></div>
         </div>
     </div>
 </div>

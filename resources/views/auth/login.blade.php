@@ -12,21 +12,13 @@
         /* ESTILOS DE FONDO Y CENTRADO DE PANTALLA */
         /* ------------------------------------------- */
         body {
-            /* 1. Fondo que cubre toda la pantalla */
-            background-image: url('{{ asset('website/images/img_4_colored.jpg') }}');
+            /* 1. Fondo que cubre toda la pantalla con capa oscura superpuesta */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url('/website/images/img_4_colored.jpg');
             background-repeat: no-repeat;
             background-size: cover;
             background-attachment: fixed;
             background-position: center center;
             background-color: #343a40;
-            /* Color de respaldo */
-
-            /* ¡NUEVA LÍNEA! Capa de superposición con color y opacidad */
-            /* Puedes ajustar el color (aquí es negro) y el valor de opacidad (0.5 es 50%) */
-            background-blend-mode: overlay;
-            /* Combina la imagen con el color de fondo */
-            background-color: rgba(0, 0, 0, 0.7);
-            /* Capa negra semi-transparente */
 
             /* 2. Centrado usando Flexbox */
             display: flex;

@@ -18,3 +18,7 @@ yarn-error.log
 .config
 .local
 .npm
+/.ftpquota
+/.well-known/
+/nc_assets/
+error_log

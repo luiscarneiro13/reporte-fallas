@@ -13,7 +13,7 @@
         /* ------------------------------------------- */
         body {
             /* 1. Fondo que cubre toda la pantalla con capa oscura superpuesta */
-            background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url('/website/images/img_4_colored.jpg');
+            background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url('/images/login-bg.jpg');
             background-repeat: no-repeat;
             background-size: cover;
             background-attachment: fixed;

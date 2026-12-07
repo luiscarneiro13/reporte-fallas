@@ -2,6 +2,7 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/servakll/public_html
-    - /usr/bin/rsync -av --exclude='.git/' --exclude='.env' --exclude='.htaccess' --exclude='public/.htaccess' --exclude='vendor/' --exclude='storage/' --exclude='node_modules/' --exclude='public/images/' --exclude='public/thumbnails/' --exclude='public/storage' --exclude='.cpanel.yml' ./ $DEPLOYPATH/
+    - /usr/bin/rsync -rltv --no-perms --no-owner --no-group --exclude='.git/' --exclude='.env' --exclude='.htaccess' --exclude='public/.htaccess' --exclude='vendor/' --exclude='storage/' --exclude='node_modules/' --exclude='public/images/' --exclude='public/thumbnails/' --exclude='public/storage' --exclude='.cpanel.yml' ./ $DEPLOYPATH/
+    - /bin/chmod 755 $DEPLOYPATH $DEPLOYPATH/public
     - /bin/rm -f $DEPLOYPATH/storage/framework/views/*.php
     - /usr/local/bin/php $DEPLOYPATH/artisan optimize:clear

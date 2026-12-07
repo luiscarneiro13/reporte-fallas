@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/servakll/public_html
+    - rm -f $DEPLOYPATH/storage/framework/views/*.php
+    - /usr/local/bin/php $DEPLOYPATH/artisan optimize:clear

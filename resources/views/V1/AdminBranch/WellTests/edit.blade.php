@@ -40,3 +40,7 @@
         </div>
     </form>
 @stop
+
+@section('js')
+    @include('V1.AdminBranch.WellTests._scripts', ['wellTest' => $wellTest])
+@stop

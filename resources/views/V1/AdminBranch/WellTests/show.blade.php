@@ -8,6 +8,9 @@
             <i class="fas fa-oil-can mr-2 text-primary" aria-hidden="true"></i>
             Prueba a Pozo {{ $wellTest->well_name ? '— ' . $wellTest->well_name : '' }}
             <small class="badge badge-secondary ml-2">REG-PP-07</small>
+            @if ($wellTest->type?->name)
+                <small class="badge badge-primary ml-1">{{ $wellTest->type->name }}</small>
+            @endif
         </h1>
         <div class="mt-2 mt-sm-0">
             <a href="{{ route('admin.sucursal.well-tests.index') }}" class="btn btn-default btn-sm mr-1">
@@ -38,6 +41,38 @@
 @section('content')
     <x-alert />
 
+    @php
+        $initialConditions = is_array($wellTest->initial_conditions) ? $wellTest->initial_conditions : [];
+        $testHours = is_array($wellTest->test_hours) ? $wellTest->test_hours : [];
+        $dynamicValues = is_array($wellTest->dynamic_values) ? $wellTest->dynamic_values : [];
+
+        $rawSchema = data_get($wellTest, 'type.fields_schema', []);
+        $schemaSections = [];
+        if (is_array($rawSchema)) {
+            if (is_array($rawSchema['sections'] ?? null)) {
+                $schemaSections = array_values(array_filter(
+                    $rawSchema['sections'],
+                    fn ($section) => is_array($section['fields'] ?? null) && count($section['fields']) > 0
+                ));
+            } else {
+                $sectionTitles = [
+                    'operational_params' => 'Parámetros Operacionales de Pozo',
+                    'lab_data' => 'Datos Laboratorio',
+                    'summary' => 'Resumen de la Prueba — Promedios @ Cond. Estand.',
+                ];
+                foreach ($sectionTitles as $sectionKey => $sectionTitle) {
+                    if (is_array($rawSchema[$sectionKey] ?? null) && count($rawSchema[$sectionKey]) > 0) {
+                        $schemaSections[] = [
+                            'key' => $sectionKey,
+                            'title' => $sectionTitle,
+                            'fields' => $rawSchema[$sectionKey],
+                        ];
+                    }
+                }
+            }
+        }
+    @endphp
+
     {{-- Bloque 1: Información General (REG-PP-07) --}}
     <div class="card card-outline card-primary">
         <div class="card-header">
@@ -45,6 +80,14 @@
         </div>
         <div class="card-body">
             <div class="row">
+                <div class="col-md-3 mb-2">
+                    <small class="text-muted d-block">Tipo de Prueba</small>
+                    @if ($wellTest->type?->name)
+                        <span class="badge badge-primary">{{ $wellTest->type->name }}</span>
+                    @else
+                        <strong>{{ $wellTest->method ?? '—' }}</strong>
+                    @endif
+                </div>
                 <div class="col-md-3 mb-2">
                     <small class="text-muted d-block">N° Reporte</small>
                     <strong>{{ $wellTest->report_number ?? '—' }}</strong>
@@ -54,12 +97,12 @@
                     <strong>{{ optional($wellTest->test_date)->format('d/m/Y') ?? '—' }}</strong>
                 </div>
                 <div class="col-md-3 mb-2">
-                    <small class="text-muted d-block">Nombre del Contrato</small>
-                    <strong>{{ $wellTest->contract_name ?? '—' }}</strong>
-                </div>
-                <div class="col-md-3 mb-2">
                     <small class="text-muted d-block">N° Contrato</small>
                     <strong>{{ $wellTest->contract_number ?? '—' }}</strong>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <small class="text-muted d-block">Nombre del Contrato</small>
+                    <strong>{{ $wellTest->contract_name ?? '—' }}</strong>
                 </div>
                 <div class="col-md-3 mb-2">
                     <small class="text-muted d-block">Cliente</small>
@@ -82,9 +125,15 @@
                     <strong>{{ $wellTest->sand ?? '—' }}</strong>
                 </div>
                 <div class="col-md-3 mb-2">
-                    <small class="text-muted d-block">Estación dest.</small>
+                    <small class="text-muted d-block">Estación desc.</small>
                     <strong>{{ $wellTest->destination_station ?? '—' }}</strong>
                 </div>
+                @if ($wellTest->project)
+                    <div class="col-md-3 mb-2">
+                        <small class="text-muted d-block">Proyecto Asociado</small>
+                        <strong>{{ $wellTest->project->name }}</strong>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -101,23 +150,23 @@
                         <tbody>
                             <tr>
                                 <th>P. Cabezal (PSI)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.initial_conditions.head_pressure') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($initialConditions, 'head_pressure') ?? '—' }}</td>
                             </tr>
                             <tr>
                                 <th>P. Casing (PSI)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.initial_conditions.casing_pressure') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($initialConditions, 'casing_pressure') ?? '—' }}</td>
                             </tr>
                             <tr>
                                 <th>P. Línea (PSI)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.initial_conditions.line_pressure') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($initialConditions, 'line_pressure') ?? '—' }}</td>
                             </tr>
                             <tr>
                                 <th>P. Lín. Prod. (PSI)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.initial_conditions.prod_line_pressure') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($initialConditions, 'prod_line_pressure') ?? '—' }}</td>
                             </tr>
                             <tr>
                                 <th>T. Lín. Prod. (°F)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.initial_conditions.prod_line_temp') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($initialConditions, 'prod_line_temp') ?? '—' }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -125,106 +174,34 @@
             </div>
         </div>
 
-        {{-- Bloque 3: Parámetros Operacionales de Pozo --}}
+        {{-- Bloque 3: Horas de la Prueba --}}
         <div class="col-md-6">
             <div class="card card-outline card-info">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-cogs mr-1" aria-hidden="true"></i> 3. Parámetros Operacionales de Pozo</h3>
-                </div>
-                <div class="card-body p-0">
-                    <table class="table table-sm table-striped mb-0">
-                        <tbody>
-                            <tr>
-                                <th>Método</th>
-                                <td class="text-right">{{ $wellTest->method ?? '—' }}</td>
-                            </tr>
-                            <tr>
-                                <th>Velocidad (RPM, SPM)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.operational_params.speed') ?? '—' }}</td>
-                            </tr>
-                            <tr>
-                                <th>Torque (%, Lb/Ft)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.operational_params.torque') ?? '—' }}</td>
-                            </tr>
-                            <tr>
-                                <th>Intensidad (Amp.)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.operational_params.intensity') ?? '—' }}</td>
-                            </tr>
-                            <tr>
-                                <th>Corriente (Volt.)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.operational_params.voltage') ?? '—' }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row">
-        {{-- Bloque 4: Horas de la Prueba --}}
-        <div class="col-md-6">
-            <div class="card card-outline card-info">
-                <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-clock mr-1" aria-hidden="true"></i> 4. Horas de la Prueba</h3>
+                    <h3 class="card-title"><i class="fas fa-clock mr-1" aria-hidden="true"></i> 3. Horas de la Prueba</h3>
                 </div>
                 <div class="card-body p-0">
                     <table class="table table-sm table-striped mb-0">
                         <tbody>
                             <tr>
                                 <th>Hr. Inic.</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.test_hours.start_time') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($testHours, 'start_time') ?? '—' }}</td>
                             </tr>
                             <tr>
                                 <th>Hr. Fin</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.test_hours.end_time') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($testHours, 'end_time') ?? '—' }}</td>
                             </tr>
                             <tr>
                                 <th>T. Estab.</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.test_hours.stabilization_time') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($testHours, 'stabilization_time') ?? '—' }}</td>
                             </tr>
                             <tr>
                                 <th>T. Prueba</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.test_hours.test_duration') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($testHours, 'test_duration') ?? '—' }}</td>
                             </tr>
                             <tr>
                                 <th>Rel. Dil.</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.test_hours.dilution_ratio') ?? '—' }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        {{-- Bloque 5: Datos Laboratorio --}}
-        <div class="col-md-6">
-            <div class="card card-outline card-info">
-                <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-flask mr-1" aria-hidden="true"></i> 5. Datos Laboratorio</h3>
-                </div>
-                <div class="card-body p-0">
-                    <table class="table table-sm table-striped mb-0">
-                        <tbody>
-                            <tr>
-                                <th>°API/60°F (form.)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.lab_data.api_form') ?? '—' }}</td>
-                            </tr>
-                            <tr>
-                                <th>°API/60°F (mezc.)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.lab_data.api_mix') ?? '—' }}</td>
-                            </tr>
-                            <tr>
-                                <th>°API/60°F (dil.)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.lab_data.api_dil') ?? '—' }}</td>
-                            </tr>
-                            <tr>
-                                <th>% H2O (form.)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.lab_data.h2o_form') ?? '—' }}</td>
-                            </tr>
-                            <tr>
-                                <th>% H2O (diluente)</th>
-                                <td class="text-right">{{ data_get($wellTest, 'operational_details.lab_data.h2o_dil') ?? '—' }}</td>
+                                <td class="text-right">{{ data_get($testHours, 'dilution_ratio') ?? '—' }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -233,96 +210,110 @@
         </div>
     </div>
 
-    {{-- Bloque 6: Resumen de la Prueba — Resultados @ Cond. Estand. --}}
-    <div class="card card-outline card-success">
-        <div class="card-header">
-            <h3 class="card-title"><i class="fas fa-chart-bar mr-1" aria-hidden="true"></i> 6. Resumen de la Prueba — Resultados @ Cond. Estand.</h3>
-        </div>
-        <div class="card-body">
-            <div class="row text-center mb-3">
-                <div class="col-md-4 col-lg mb-2">
-                    <div class="info-box bg-light mb-0">
-                        <div class="info-box-content">
-                            <span class="info-box-text text-muted">Q.PET BTPD</span>
-                            <span class="info-box-number">{{ $wellTest->avg_qpet_btpd !== null ? number_format((float) $wellTest->avg_qpet_btpd, 2) : '—' }}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4 col-lg mb-2">
-                    <div class="info-box bg-light mb-0">
-                        <div class="info-box-content">
-                            <span class="info-box-text text-muted">Q.PET BNPD</span>
-                            <span class="info-box-number">{{ $wellTest->avg_qpet_bnpd !== null ? number_format((float) $wellTest->avg_qpet_bnpd, 2) : '—' }}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4 col-lg mb-2">
-                    <div class="info-box bg-light mb-0">
-                        <div class="info-box-content">
-                            <span class="info-box-text text-muted">% H2O BSW</span>
-                            <span class="info-box-number">{{ $wellTest->avg_h2o_bsw !== null ? number_format((float) $wellTest->avg_h2o_bsw, 2) : '—' }}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg mb-2">
-                    <div class="info-box bg-light mb-0">
-                        <div class="info-box-content">
-                            <span class="info-box-text text-muted">Q.Gas/Total (MPCPD)</span>
-                            <span class="info-box-number">{{ $wellTest->avg_qgas_total !== null ? number_format((float) $wellTest->avg_qgas_total, 2) : '—' }}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg mb-2">
-                    <div class="info-box bg-light mb-0">
-                        <div class="info-box-content">
-                            <span class="info-box-text text-muted">RGP (PC/BN)</span>
-                            <span class="info-box-number">{{ $wellTest->avg_rgp !== null ? number_format((float) $wellTest->avg_rgp, 2) : '—' }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    {{-- Secciones Dinámicas según Tipo de Prueba --}}
+    @forelse ($schemaSections as $section)
+        @php
+            $sectionKey = $section['key'] ?? '';
+            $sectionTitle = $section['label'] ?? $section['title'] ?? $section['name'] ?? $sectionKey;
+            $sectionFields = is_array($section['fields'] ?? null) ? $section['fields'] : [];
+            $isSummary = $sectionKey === 'summary';
+            $cardClass = $isSummary ? 'card-success' : 'card-info';
+            $iconClass = match ($sectionKey) {
+                'summary' => 'fas fa-chart-bar',
+                'lab_data' => 'fas fa-flask',
+                'operational_params' => 'fas fa-cogs',
+                default => 'fas fa-sliders-h',
+            };
+        @endphp
 
-            <div class="table-responsive">
-                <table class="table table-sm table-bordered mb-0">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>Q.PET ACUM</th>
-                            <th>Q.PET BBPD</th>
-                            <th>Q.H2O BPD</th>
-                            <th>DILUENTE BPD</th>
-                            <th>Q.Gas/Iny. (MPCPD)</th>
-                            <th>Q.Gas/Form. (MPCPD)</th>
-                            <th>T.Equip. (°F)</th>
-                            <th>P.Cab. (PSI)</th>
-                            <th>P.Csg. (PSI)</th>
-                            <th>P.Equip. (PSI)</th>
-                            <th>P. Iny. (PSI)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>{{ data_get($wellTest, 'averages_extra.qpet_acum') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.qpet_bbpd') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.qh2o_bpd') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.diluente_bpd') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.qgas_iny') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.qgas_form') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.temp_equip') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.p_cab') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.p_csg') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.p_equip') ?? '—' }}</td>
-                            <td>{{ data_get($wellTest, 'averages_extra.p_iny') ?? '—' }}</td>
-                        </tr>
-                    </tbody>
-                </table>
+        <div class="card card-outline {{ $cardClass }}">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="{{ $iconClass }} mr-1" aria-hidden="true"></i> {{ $sectionTitle }}
+                </h3>
+            </div>
+            <div class="card-body">
+                @if ($isSummary)
+                    <div class="row">
+                        @foreach ($sectionFields as $field)
+                            @php
+                                $fieldKey = $field['key'] ?? null;
+                                $rawValue = $fieldKey !== null ? data_get($dynamicValues, $fieldKey) : null;
+                                $isCalculated = ($field['mode'] ?? 'manual') === 'calculated';
+                                $precision = isset($field['precision']) && is_numeric($field['precision']) ? (int) $field['precision'] : 2;
+                                $hasValue = $rawValue !== null && $rawValue !== '';
+                                $displayValue = $hasValue
+                                    ? (is_numeric($rawValue) ? number_format((float) $rawValue, $precision) : $rawValue)
+                                    : '—';
+                            @endphp
+                            <div class="col-sm-6 col-md-4 col-lg-3 mb-3">
+                                <div class="info-box bg-light mb-0 h-100">
+                                    <div class="info-box-content">
+                                        <span class="info-box-text text-muted" style="white-space: normal;">
+                                            @if (!empty($field['group']))
+                                                <strong class="text-dark">{{ $field['group'] }}</strong> &middot;
+                                            @endif
+                                            {{ $field['label'] ?? $fieldKey }}
+                                            @if (!empty($field['unit']) && !str_contains((string) ($field['label'] ?? ''), (string) $field['unit']))
+                                                ({{ $field['unit'] }})
+                                            @endif
+                                            @if ($isCalculated)
+                                                <span class="badge badge-info ml-1">Calculado</span>
+                                            @endif
+                                        </span>
+                                        <span class="info-box-number">{{ $displayValue }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped mb-0">
+                            <tbody>
+                                @foreach ($sectionFields as $field)
+                                    @php
+                                        $fieldKey = $field['key'] ?? null;
+                                        $rawValue = $fieldKey !== null ? data_get($dynamicValues, $fieldKey) : null;
+                                        $isCalculated = ($field['mode'] ?? 'manual') === 'calculated';
+                                        $precision = isset($field['precision']) && is_numeric($field['precision']) ? (int) $field['precision'] : 2;
+                                        $hasValue = $rawValue !== null && $rawValue !== '';
+                                        $displayValue = $hasValue
+                                            ? (is_numeric($rawValue) ? number_format((float) $rawValue, $precision) : $rawValue)
+                                            : '—';
+                                    @endphp
+                                    <tr>
+                                        <th>
+                                            {{ $field['label'] ?? $fieldKey }}
+                                            @if (!empty($field['unit']) && !str_contains((string) ($field['label'] ?? ''), (string) $field['unit']))
+                                                <small class="text-muted">({{ $field['unit'] }})</small>
+                                            @endif
+                                            @if ($isCalculated)
+                                                <span class="badge badge-info ml-1">Calculado</span>
+                                            @endif
+                                        </th>
+                                        <td class="text-right {{ $isCalculated ? 'font-weight-bold' : '' }}">
+                                            {{ $displayValue }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
             </div>
         </div>
-    </div>
+    @empty
+        <div class="alert alert-light border text-muted">
+            <i class="fas fa-info-circle mr-1" aria-hidden="true"></i>
+            Esta prueba no tiene un esquema dinámico de campos asociado.
+        </div>
+    @endforelse
 
-    {{-- Bloque 7: Observaciones --}}
+    {{-- Observaciones --}}
     <div class="card card-outline card-secondary">
         <div class="card-header">
-            <h3 class="card-title"><i class="fas fa-comment-alt mr-1" aria-hidden="true"></i> 7. Observaciones</h3>
+            <h3 class="card-title"><i class="fas fa-comment-alt mr-1" aria-hidden="true"></i> Observaciones</h3>
         </div>
         <div class="card-body">
             <div>

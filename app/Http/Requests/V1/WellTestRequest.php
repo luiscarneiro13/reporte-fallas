@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\V1;
 
+use App\Models\WellTestType;
+use App\Services\WellTestSchemaService;
 use Illuminate\Foundation\Http\FormRequest;
 
 class WellTestRequest extends FormRequest
@@ -16,32 +18,39 @@ class WellTestRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'contract_name' => 'required|string|max:255',
-            'contract_number' => 'required|string|max:255',
-            'test_date' => 'required|date',
-            'report_number' => 'required|string|max:255',
-            'client_name' => 'required|string|max:255',
-            'field_name' => 'required|string|max:255',
-            'well_name' => 'required|string|max:255',
-            'avg_qpet_btpd' => 'required|numeric',
-            'avg_h2o_bsw' => 'required|numeric',
-            'avg_qpet_bnpd' => 'required|numeric',
+        $rules = [
+            'well_test_type_id' => ['required', 'integer', 'exists:well_test_types,id'],
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
 
-            'reservoir' => 'nullable|string|max:255',
-            'sand' => 'nullable|string|max:255',
-            'destination_station' => 'nullable|string|max:255',
-            'method' => 'nullable|string|max:255',
-            'avg_qgas_total' => 'nullable|numeric',
-            'avg_rgp' => 'nullable|numeric',
-            'observations' => 'nullable|string',
+            'test_date' => ['required', 'date'],
+            'report_number' => ['required', 'string', 'max:255'],
+            'contract_name' => ['required_without:project_id', 'nullable', 'string', 'max:255'],
+            'contract_number' => ['required_without:project_id', 'nullable', 'string', 'max:255'],
+            'client_name' => ['required_without:project_id', 'nullable', 'string', 'max:255'],
+            'field_name' => ['required', 'string', 'max:255'],
+            'well_name' => ['required', 'string', 'max:255'],
 
-            'operational_details' => 'nullable|array',
-            'operational_details.*' => 'nullable|array',
-            'operational_details.*.*' => 'nullable|string|max:100',
+            'reservoir' => ['nullable', 'string', 'max:255'],
+            'sand' => ['nullable', 'string', 'max:255'],
+            'destination_station' => ['nullable', 'string', 'max:255'],
+            'observations' => ['nullable', 'string'],
 
-            'averages_extra' => 'nullable|array',
-            'averages_extra.*' => 'nullable|numeric',
+            'initial_conditions' => ['nullable', 'array'],
+            'initial_conditions.*' => ['nullable', 'max:100'],
+
+            'test_hours' => ['nullable', 'array'],
+            'test_hours.*' => ['nullable', 'max:100'],
         ];
+
+        $typeId = $this->input('well_test_type_id');
+        if ($typeId) {
+            $type = WellTestType::find($typeId);
+            if ($type) {
+                $schemaService = app(WellTestSchemaService::class);
+                $rules = array_merge($rules, $schemaService->buildValidationRules($type));
+            }
+        }
+
+        return $rules;
     }
 }

@@ -11,6 +11,8 @@ return new class extends Migration
         Schema::create('well_tests', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('branch_id')->nullable()->index();
+            $table->unsignedBigInteger('well_test_type_id')->index();
+            $table->unsignedBigInteger('project_id')->nullable()->index();
             $table->date('test_date')->index();
             $table->string('report_number')->index();
             $table->string('contract_name');
@@ -22,15 +24,25 @@ return new class extends Migration
             $table->string('sand')->nullable();
             $table->string('destination_station')->nullable();
             $table->string('method')->nullable();
-            $table->decimal('avg_qpet_btpd', 12, 2);
-            $table->decimal('avg_qpet_bnpd', 12, 2);
-            $table->decimal('avg_h2o_bsw', 8, 2);
-            $table->decimal('avg_qgas_total', 12, 2)->nullable();
+            $table->json('initial_conditions')->nullable();
+            $table->json('test_hours')->nullable();
+            $table->json('dynamic_values')->nullable();
+            $table->decimal('avg_qpet_bbpd', 12, 2)->default(0);
+            $table->decimal('avg_qpet_bnpd', 12, 2)->default(0);
+            $table->decimal('avg_h2o_bsw', 8, 2)->default(0);
+            $table->decimal('avg_qgas_form', 12, 2)->nullable();
             $table->decimal('avg_rgp', 14, 2)->nullable();
             $table->text('observations')->nullable();
-            $table->json('operational_details')->nullable();
-            $table->json('averages_extra')->nullable();
             $table->timestamps();
+
+            $table->foreign('well_test_type_id')
+                ->references('id')
+                ->on('well_test_types');
+
+            $table->foreign('project_id')
+                ->references('id')
+                ->on('projects')
+                ->nullOnDelete();
         });
     }
 

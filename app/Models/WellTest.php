@@ -13,6 +13,8 @@ class WellTest extends Model
 
     protected $fillable = [
         'branch_id',
+        'well_test_type_id',
+        'project_id',
         'test_date',
         'report_number',
         'contract_name',
@@ -24,24 +26,36 @@ class WellTest extends Model
         'sand',
         'destination_station',
         'method',
-        'avg_qpet_btpd',
+        'initial_conditions',
+        'test_hours',
+        'dynamic_values',
+        'avg_qpet_bbpd',
         'avg_qpet_bnpd',
         'avg_h2o_bsw',
-        'avg_qgas_total',
+        'avg_qgas_form',
         'avg_rgp',
         'observations',
-        'operational_details',
-        'averages_extra',
     ];
 
     protected $casts = [
         'test_date' => 'date',
-        'operational_details' => 'array',
-        'averages_extra' => 'array',
+        'initial_conditions' => 'array',
+        'test_hours' => 'array',
+        'dynamic_values' => 'array',
     ];
 
     public function branch()
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    public function type()
+    {
+        return $this->belongsTo(WellTestType::class, 'well_test_type_id');
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 }

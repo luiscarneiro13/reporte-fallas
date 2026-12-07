@@ -327,7 +327,7 @@
         const sectionDefs = [
             { key: 'operational_params', title: 'Parámetros Operacionales de Pozo' },
             { key: 'lab_data', title: 'Datos Laboratorio' },
-            { key: 'summary', title: 'Resumen de la Prueba — Promedios @ Cond. Estand.' }
+            { key: 'summary', title: 'Datos de la Prueba — Promedios @ Cond. Estand.' }
         ];
 
         return sectionDefs
@@ -584,6 +584,7 @@
         const contractNumberInput = document.getElementById('contract_number');
         const contractNumberHidden = document.getElementById('contract_number_hidden');
         const contractNameInput = document.getElementById('contract_name');
+        const contractNameHidden = document.getElementById('contract_name_hidden');
         const clientNameInput = document.getElementById('client_name');
         const clientNameHidden = document.getElementById('client_name_hidden');
 
@@ -591,6 +592,7 @@
             if (contractNumberInput) contractNumberInput.value = '';
             if (contractNumberHidden) contractNumberHidden.value = '';
             if (contractNameInput) contractNameInput.value = '';
+            if (contractNameHidden) contractNameHidden.value = '';
             if (clientNameInput) clientNameInput.value = '';
             if (clientNameHidden) clientNameHidden.value = '';
             return;
@@ -606,37 +608,127 @@
         if (contractNumberInput) contractNumberInput.value = contractNumber;
         if (contractNumberHidden) contractNumberHidden.value = contractNumber;
         if (contractNameInput) contractNameInput.value = contractName;
+        if (contractNameHidden) contractNameHidden.value = contractName;
         if (clientNameInput) clientNameInput.value = clientName;
         if (clientNameHidden) clientNameHidden.value = clientName;
+    }
+
+    // -------------------------------------------------------------------------
+    // Test End Time Automatic Calculation (Hr. Inic. + T. Prueba -> Hr. Fin)
+    // -------------------------------------------------------------------------
+    function calculateEndTime() {
+        const startInput = document.getElementById('test_start_time');
+        const durationInput = document.getElementById('test_duration');
+        const endInput = document.getElementById('test_end_time');
+        const endHidden = document.getElementById('test_end_time_hidden');
+        if (!startInput || !durationInput || !endInput) return;
+
+        const startVal = startInput.value.trim();
+        const durationVal = durationInput.value.trim();
+        if (!startVal || !durationVal) {
+            endInput.value = '';
+            if (endHidden) endHidden.value = '';
+            return;
+        }
+
+        const startMatch = startVal.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+        if (!startMatch) return;
+
+        const startH = parseInt(startMatch[1], 10);
+        const startM = parseInt(startMatch[2], 10);
+        if (startH < 0 || startH > 23 || startM < 0 || startM > 59) return;
+
+        let durationMinutes = null;
+        const hhmmMatch = durationVal.match(/^(\d+):(\d{1,2})$/);
+        if (hhmmMatch) {
+            const durH = parseInt(hhmmMatch[1], 10);
+            const durM = parseInt(hhmmMatch[2], 10);
+            if (durM < 60) {
+                durationMinutes = durH * 60 + durM;
+            }
+        } else if (/^\d+(?:[.,]\d+)?$/.test(durationVal)) {
+            const hours = parseFloat(durationVal.replace(',', '.'));
+            if (Number.isFinite(hours) && hours >= 0) {
+                durationMinutes = Math.round(hours * 60);
+            }
+        }
+
+        if (durationMinutes === null || durationMinutes < 0) return;
+
+        const totalMinutes = (startH * 60 + startM + durationMinutes) % 1440;
+        const endH = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+        const endM = String(totalMinutes % 60).padStart(2, '0');
+        const formatted = endH + ':' + endM;
+        endInput.value = formatted;
+        if (endHidden) endHidden.value = formatted;
+    }
+
+    function toggleMethodSpecificFields(typeId) {
+        const selectedType = WELL_TEST_TYPES.find(function (t) {
+            return String(t.id) === String(typeId);
+        });
+        const code = selectedType ? selectedType.code : null;
+
+        const gasLiftWrapper = document.getElementById('gas_lift_orifice_wrapper');
+        const gasLiftSelect = document.getElementById('gas_lift_orifice');
+        if (gasLiftWrapper) {
+            if (code === 'gas_lift') {
+                gasLiftWrapper.style.display = '';
+            } else {
+                gasLiftWrapper.style.display = 'none';
+                if (gasLiftSelect) {
+                    gasLiftSelect.value = '';
+                }
+            }
+        }
+
+        const chokeWrapper = document.getElementById('choke_diameter_wrapper');
+        const chokeSelect = document.getElementById('choke_diameter');
+        if (chokeWrapper) {
+            if (code === 'flujo_natural') {
+                chokeWrapper.style.display = '';
+            } else {
+                chokeWrapper.style.display = 'none';
+                if (chokeSelect) {
+                    chokeSelect.value = '';
+                }
+            }
+        }
     }
 
     document.addEventListener('DOMContentLoaded', function () {
         const $ = window.jQuery;
         const projectSelect = document.getElementById('project_id');
         const typeSelect = document.getElementById('well_test_type_id');
+        const startTimeInput = document.getElementById('test_start_time');
+        const durationInput = document.getElementById('test_duration');
 
-        if ($ && $.fn && $.fn.select2) {
-            $('.select2').select2({
-                width: '100%',
-                allowClear: true,
-                placeholder: 'Seleccione un contrato...'
+        if ($ && projectSelect) {
+            $(projectSelect).on('change', function () {
+                autofillFromProject(projectSelect);
             });
-
-            if (projectSelect) {
-                $(projectSelect).on('select2:select select2:clear change', function () {
-                    autofillFromProject(projectSelect);
-                });
-            }
         } else if (projectSelect) {
             projectSelect.addEventListener('change', function () {
                 autofillFromProject(projectSelect);
             });
         }
 
+        if (startTimeInput) {
+            startTimeInput.addEventListener('input', calculateEndTime);
+            startTimeInput.addEventListener('change', calculateEndTime);
+        }
+        if (durationInput) {
+            durationInput.addEventListener('input', calculateEndTime);
+            durationInput.addEventListener('change', calculateEndTime);
+        }
+
         if (typeSelect) {
             typeSelect.addEventListener('change', function () {
+                toggleMethodSpecificFields(typeSelect.value);
                 renderDynamicSections(typeSelect.value);
             });
+
+            toggleMethodSpecificFields(typeSelect.value);
 
             if (typeSelect.value) {
                 renderDynamicSections(typeSelect.value);

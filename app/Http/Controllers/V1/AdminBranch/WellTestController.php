@@ -187,6 +187,15 @@ class WellTestController extends Controller
         }
 
         $type = WellTestType::findOrFail($data['well_test_type_id']);
+
+        if ($type->code !== 'gas_lift') {
+            $data['gas_lift_orifice'] = null;
+        }
+
+        if ($type->code !== 'flujo_natural') {
+            $data['choke_diameter'] = null;
+        }
+
         $dynamicValues = $this->schemaService->evaluateAndNormalize($type, $request->input('values', []));
         $summaryColumns = $this->schemaService->extractSummaryColumns($dynamicValues);
 

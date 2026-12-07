@@ -33,6 +33,8 @@ class WellTestRequest extends FormRequest
             'reservoir' => ['nullable', 'string', 'max:255'],
             'sand' => ['nullable', 'string', 'max:255'],
             'destination_station' => ['nullable', 'string', 'max:255'],
+            'gas_lift_orifice' => ['nullable', 'string', 'max:20'],
+            'choke_diameter' => ['nullable', 'string', 'max:20'],
             'observations' => ['nullable', 'string'],
 
             'initial_conditions' => ['nullable', 'array'],

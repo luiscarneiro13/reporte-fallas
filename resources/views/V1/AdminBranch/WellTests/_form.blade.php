@@ -14,21 +14,21 @@
     </div>
 @endif
 
-{{-- Bloque 1: Información General (REG-PP-07) --}}
+{{-- Bloque 1: Información General --}}
 <div class="card card-outline card-primary">
     <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-file-alt mr-1" aria-hidden="true"></i> 1. Información General (REG-PP-07)</h3>
+        <h3 class="card-title"><i class="fas fa-file-alt mr-1" aria-hidden="true"></i> 1. Información General</h3>
     </div>
     <div class="card-body">
         <div class="row">
-            <div class="col-12 mb-3">
+            <div class="col-md-6 mb-3">
                 <label for="project_id">Contrato (Proyecto)</label>
                 <select
                     name="project_id"
                     id="project_id"
                     class="select2 form-control @error('project_id') is-invalid @enderror"
                 >
-                    <option value=""></option>
+                    <option value="">-- Seleccione un contrato --</option>
                     @foreach ($projectsWithContract ?? [] as $project)
                         <option
                             value="{{ $project->id }}"
@@ -46,18 +46,53 @@
                 @enderror
             </div>
 
-            <div class="col-md-4 mb-3">
+            <div class="col-md-3 mb-3">
+                <label for="report_number">N° Reporte <span class="text-danger">*</span></label>
+                <input
+                    type="text"
+                    name="report_number"
+                    id="report_number"
+                    required
+                    class="form-control @error('report_number') is-invalid @enderror"
+                    value="{{ old('report_number', data_get($wellTest ?? null, 'report_number')) }}"
+                >
+                @error('report_number')
+                    <span class="invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label for="test_date">Fecha <span class="text-danger">*</span></label>
+                <input
+                    type="date"
+                    name="test_date"
+                    id="test_date"
+                    required
+                    class="form-control @error('test_date') is-invalid @enderror"
+                    value="{{ old('test_date', optional($wellTest->test_date ?? null)->format('Y-m-d')) }}"
+                >
+                @error('test_date')
+                    <span class="invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="col-md-5 mb-3">
                 <label for="contract_name">Nombre del Contrato <span class="text-danger">*</span></label>
                 <input
                     type="text"
-                    name="contract_name"
                     id="contract_name"
-                    required
+                    disabled
                     class="form-control @error('contract_name') is-invalid @enderror"
                     value="{{ old('contract_name', data_get($wellTest ?? null, 'contract_name')) }}"
                 >
+                <input
+                    type="hidden"
+                    name="contract_name"
+                    id="contract_name_hidden"
+                    value="{{ old('contract_name', data_get($wellTest ?? null, 'contract_name')) }}"
+                >
                 @error('contract_name')
-                    <span class="invalid-feedback">{{ $message }}</span>
+                    <span class="invalid-feedback d-block">{{ $message }}</span>
                 @enderror
             </div>
 
@@ -81,36 +116,6 @@
                 @enderror
             </div>
 
-            <div class="col-md-2 mb-3">
-                <label for="test_date">Fecha <span class="text-danger">*</span></label>
-                <input
-                    type="date"
-                    name="test_date"
-                    id="test_date"
-                    required
-                    class="form-control @error('test_date') is-invalid @enderror"
-                    value="{{ old('test_date', optional($wellTest->test_date ?? null)->format('Y-m-d')) }}"
-                >
-                @error('test_date')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="col-md-3 mb-3">
-                <label for="report_number">N° Reporte <span class="text-danger">*</span></label>
-                <input
-                    type="text"
-                    name="report_number"
-                    id="report_number"
-                    required
-                    class="form-control @error('report_number') is-invalid @enderror"
-                    value="{{ old('report_number', data_get($wellTest ?? null, 'report_number')) }}"
-                >
-                @error('report_number')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
-            </div>
-
             <div class="col-md-4 mb-3">
                 <label for="client_name">Cliente <span class="text-danger">*</span></label>
                 <input
@@ -131,22 +136,18 @@
                 @enderror
             </div>
 
-            <div class="col-md-4 mb-3">
-                <label for="field_name">Campo <span class="text-danger">*</span></label>
-                <input
-                    type="text"
-                    name="field_name"
-                    id="field_name"
-                    required
-                    class="form-control @error('field_name') is-invalid @enderror"
-                    value="{{ old('field_name', data_get($wellTest ?? null, 'field_name')) }}"
-                >
-                @error('field_name')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
-            </div>
+        </div>
+    </div>
+</div>
 
-            <div class="col-md-4 mb-3">
+{{-- Bloque 2: Información del Pozo --}}
+<div class="card card-outline card-primary">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-oil-can mr-1" aria-hidden="true"></i> 2. Información del Pozo</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 mb-3">
                 <label for="well_name">Pozo <span class="text-danger">*</span></label>
                 <input
                     type="text"
@@ -161,7 +162,22 @@
                 @enderror
             </div>
 
-            <div class="col-md-4 mb-3">
+            <div class="col-md-3 mb-3">
+                <label for="field_name">Campo <span class="text-danger">*</span></label>
+                <input
+                    type="text"
+                    name="field_name"
+                    id="field_name"
+                    required
+                    class="form-control @error('field_name') is-invalid @enderror"
+                    value="{{ old('field_name', data_get($wellTest ?? null, 'field_name')) }}"
+                >
+                @error('field_name')
+                    <span class="invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="col-md-3 mb-3">
                 <label for="reservoir">Yacimiento</label>
                 <input
                     type="text"
@@ -175,7 +191,7 @@
                 @enderror
             </div>
 
-            <div class="col-md-4 mb-3">
+            <div class="col-md-3 mb-3">
                 <label for="sand">Arena</label>
                 <input
                     type="text"
@@ -189,8 +205,8 @@
                 @enderror
             </div>
 
-            <div class="col-md-4 mb-3">
-                <label for="destination_station">Estación desc.</label>
+            <div class="col-md-3 mb-3">
+                <label for="destination_station">Estación de descarga</label>
                 <input
                     type="text"
                     name="destination_station"
@@ -206,10 +222,10 @@
     </div>
 </div>
 
-{{-- Bloque 2: Condiciones Iniciales --}}
+{{-- Bloque 3: Condiciones Iniciales --}}
 <div class="card card-outline card-info">
     <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-tachometer-alt mr-1" aria-hidden="true"></i> 2. Condiciones Iniciales</h3>
+        <h3 class="card-title"><i class="fas fa-tachometer-alt mr-1" aria-hidden="true"></i> 3. Condiciones Iniciales</h3>
     </div>
     <div class="card-body">
         <div class="row">
@@ -291,14 +307,14 @@
     </div>
 </div>
 
-{{-- Bloque 3: Horas de la Prueba --}}
+{{-- Bloque 4: Horas de la Prueba --}}
 <div class="card card-outline card-info">
     <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-clock mr-1" aria-hidden="true"></i> 3. Horas de la Prueba</h3>
+        <h3 class="card-title"><i class="fas fa-clock mr-1" aria-hidden="true"></i> 4. Horas de la Prueba</h3>
     </div>
     <div class="card-body">
         <div class="row">
-            <div class="col-md-4 col-lg mb-3">
+            <div class="col-md-3 mb-3">
                 <label for="test_start_time">Hr. Inic.</label>
                 <input
                     type="time"
@@ -312,21 +328,43 @@
                 @enderror
             </div>
 
-            <div class="col-md-4 col-lg mb-3">
-                <label for="test_end_time">Hr. Fin</label>
+            <div class="col-md-3 mb-3">
+                <label for="test_duration">T. Prueba</label>
                 <input
-                    type="time"
-                    name="test_hours[end_time]"
-                    id="test_end_time"
-                    class="form-control @error('test_hours.end_time') is-invalid @enderror"
-                    value="{{ old('test_hours.end_time', data_get($wellTest ?? null, 'test_hours.end_time')) }}"
+                    type="text"
+                    name="test_hours[test_duration]"
+                    id="test_duration"
+                    placeholder="Ej: 6 o 1:30 (horas)"
+                    class="form-control @error('test_hours.test_duration') is-invalid @enderror"
+                    value="{{ old('test_hours.test_duration', data_get($wellTest ?? null, 'test_hours.test_duration')) }}"
                 >
-                @error('test_hours.end_time')
+                <small class="form-text text-muted">Ej: 6 o 1:30 (horas)</small>
+                @error('test_hours.test_duration')
                     <span class="invalid-feedback">{{ $message }}</span>
                 @enderror
             </div>
 
-            <div class="col-md-4 col-lg mb-3">
+            <div class="col-md-3 mb-3">
+                <label for="test_end_time">Hr. Fin <span class="badge badge-info ml-1">Calculado</span></label>
+                <input
+                    type="time"
+                    id="test_end_time"
+                    disabled
+                    class="form-control @error('test_hours.end_time') is-invalid @enderror"
+                    value="{{ old('test_hours.end_time', data_get($wellTest ?? null, 'test_hours.end_time')) }}"
+                >
+                <input
+                    type="hidden"
+                    name="test_hours[end_time]"
+                    id="test_end_time_hidden"
+                    value="{{ old('test_hours.end_time', data_get($wellTest ?? null, 'test_hours.end_time')) }}"
+                >
+                @error('test_hours.end_time')
+                    <span class="invalid-feedback d-block">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="col-md-3 mb-3">
                 <label for="test_stabilization_time">T. Estab.</label>
                 <input
                     type="text"
@@ -339,47 +377,19 @@
                     <span class="invalid-feedback">{{ $message }}</span>
                 @enderror
             </div>
-
-            <div class="col-md-6 col-lg mb-3">
-                <label for="test_duration">T. Prueba</label>
-                <input
-                    type="text"
-                    name="test_hours[test_duration]"
-                    id="test_duration"
-                    class="form-control @error('test_hours.test_duration') is-invalid @enderror"
-                    value="{{ old('test_hours.test_duration', data_get($wellTest ?? null, 'test_hours.test_duration')) }}"
-                >
-                @error('test_hours.test_duration')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="col-md-6 col-lg mb-3">
-                <label for="test_dilution_ratio">Rel. Dil.</label>
-                <input
-                    type="text"
-                    name="test_hours[dilution_ratio]"
-                    id="test_dilution_ratio"
-                    class="form-control @error('test_hours.dilution_ratio') is-invalid @enderror"
-                    value="{{ old('test_hours.dilution_ratio', data_get($wellTest ?? null, 'test_hours.dilution_ratio')) }}"
-                >
-                @error('test_hours.dilution_ratio')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
-            </div>
         </div>
     </div>
 </div>
 
-{{-- Bloque 4: Selección de Tipo de Prueba --}}
+{{-- Bloque 5: Selección de Tipo de Prueba --}}
 <div class="card card-outline card-primary">
     <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-sliders-h mr-1" aria-hidden="true"></i> 4. Tipo de Prueba</h3>
+        <h3 class="card-title"><i class="fas fa-sliders-h mr-1" aria-hidden="true"></i> 5. Tipo de Prueba</h3>
     </div>
     <div class="card-body">
         <div class="row">
             <div class="col-md-4 mb-3 mb-md-0">
-                <label for="well_test_type_id">Tipo de Prueba <span class="text-danger">*</span></label>
+                <label for="well_test_type_id">Método de Producción <span class="text-danger">*</span></label>
                 <select
                     name="well_test_type_id"
                     id="well_test_type_id"
@@ -400,8 +410,68 @@
                     <span class="invalid-feedback">{{ $message }}</span>
                 @enderror
             </div>
-            <div class="col-md-4"></div>
-            <div class="col-md-4"></div>
+            @php
+                $gasLiftOrificeSizes = ['LIBRE'];
+                for ($sixteenths = 4; $sixteenths <= 64; $sixteenths++) {
+                    $whole = intdiv($sixteenths, 16);
+                    $rem = $sixteenths % 16;
+                    if ($rem === 0) {
+                        $gasLiftOrificeSizes[] = $whole . '"';
+                    } else {
+                        $num = $rem;
+                        $den = 16;
+                        while ($num % 2 === 0 && $den % 2 === 0) {
+                            $num = intdiv($num, 2);
+                            $den = intdiv($den, 2);
+                        }
+                        $gasLiftOrificeSizes[] = ($whole > 0 ? $whole . ' ' : '') . $num . '/' . $den . '"';
+                    }
+                }
+            @endphp
+            <div class="col-md-4 mb-3 mb-md-0" id="gas_lift_orifice_wrapper" style="display: none;">
+                <label for="gas_lift_orifice">Orificio de Gaslift</label>
+                <select
+                    name="gas_lift_orifice"
+                    id="gas_lift_orifice"
+                    class="form-control @error('gas_lift_orifice') is-invalid @enderror"
+                >
+                    <option value="">-- Seleccione una medida --</option>
+                    @foreach ($gasLiftOrificeSizes as $size)
+                        <option
+                            value="{{ $size }}"
+                            {{ (string) old('gas_lift_orifice', data_get($wellTest ?? null, 'gas_lift_orifice')) === (string) $size ? 'selected' : '' }}
+                        >
+                            {{ $size }}
+                        </option>
+                    @endforeach
+                </select>
+                <small class="form-text text-muted">Medida en pulgadas</small>
+                @error('gas_lift_orifice')
+                    <span class="invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
+            <div class="col-md-4 mb-3 mb-md-0" id="choke_diameter_wrapper" style="display: none;">
+                <label for="choke_diameter">Diámetro de Choke</label>
+                <select
+                    name="choke_diameter"
+                    id="choke_diameter"
+                    class="form-control @error('choke_diameter') is-invalid @enderror"
+                >
+                    <option value="">-- Seleccione una medida --</option>
+                    @foreach ($gasLiftOrificeSizes as $size)
+                        <option
+                            value="{{ $size }}"
+                            {{ (string) old('choke_diameter', data_get($wellTest ?? null, 'choke_diameter')) === (string) $size ? 'selected' : '' }}
+                        >
+                            {{ $size }}
+                        </option>
+                    @endforeach
+                </select>
+                <small class="form-text text-muted">Medida en pulgadas</small>
+                @error('choke_diameter')
+                    <span class="invalid-feedback">{{ $message }}</span>
+                @enderror
+            </div>
         </div>
     </div>
 </div>

@@ -26,6 +26,8 @@ class WellTest extends Model
         'sand',
         'destination_station',
         'method',
+        'gas_lift_orifice',
+        'choke_diameter',
         'initial_conditions',
         'test_hours',
         'dynamic_values',

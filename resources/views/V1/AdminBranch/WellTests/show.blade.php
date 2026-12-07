@@ -58,7 +58,7 @@
                 $sectionTitles = [
                     'operational_params' => 'Parámetros Operacionales de Pozo',
                     'lab_data' => 'Datos Laboratorio',
-                    'summary' => 'Resumen de la Prueba — Promedios @ Cond. Estand.',
+                    'summary' => 'Datos de la Prueba — Promedios @ Cond. Estand.',
                 ];
                 foreach ($sectionTitles as $sectionKey => $sectionTitle) {
                     if (is_array($rawSchema[$sectionKey] ?? null) && count($rawSchema[$sectionKey]) > 0) {
@@ -73,10 +73,10 @@
         }
     @endphp
 
-    {{-- Bloque 1: Información General (REG-PP-07) --}}
+    {{-- Bloque 1: Información General --}}
     <div class="card card-outline card-primary">
         <div class="card-header">
-            <h3 class="card-title"><i class="fas fa-file-alt mr-1" aria-hidden="true"></i> 1. Información General (REG-PP-07)</h3>
+            <h3 class="card-title"><i class="fas fa-file-alt mr-1" aria-hidden="true"></i> 1. Información General</h3>
         </div>
         <div class="card-body">
             <div class="row">
@@ -88,6 +88,18 @@
                         <strong>{{ $wellTest->method ?? '—' }}</strong>
                     @endif
                 </div>
+                @if (!empty($wellTest->gas_lift_orifice))
+                    <div class="col-md-3 mb-2">
+                        <small class="text-muted d-block">Orificio de Gaslift</small>
+                        <strong>{{ $wellTest->gas_lift_orifice }}{{ $wellTest->gas_lift_orifice !== 'LIBRE' ? ' (pulgadas)' : '' }}</strong>
+                    </div>
+                @endif
+                @if (!empty($wellTest->choke_diameter))
+                    <div class="col-md-3 mb-2">
+                        <small class="text-muted d-block">Diámetro de Choke</small>
+                        <strong>{{ $wellTest->choke_diameter }}{{ $wellTest->choke_diameter !== 'LIBRE' ? ' (pulgadas)' : '' }}</strong>
+                    </div>
+                @endif
                 <div class="col-md-3 mb-2">
                     <small class="text-muted d-block">N° Reporte</small>
                     <strong>{{ $wellTest->report_number ?? '—' }}</strong>
@@ -108,26 +120,6 @@
                     <small class="text-muted d-block">Cliente</small>
                     <strong>{{ $wellTest->client_name ?? '—' }}</strong>
                 </div>
-                <div class="col-md-3 mb-2">
-                    <small class="text-muted d-block">Campo</small>
-                    <strong>{{ $wellTest->field_name ?? '—' }}</strong>
-                </div>
-                <div class="col-md-3 mb-2">
-                    <small class="text-muted d-block">Pozo</small>
-                    <strong>{{ $wellTest->well_name ?? '—' }}</strong>
-                </div>
-                <div class="col-md-3 mb-2">
-                    <small class="text-muted d-block">Yacimiento</small>
-                    <strong>{{ $wellTest->reservoir ?? '—' }}</strong>
-                </div>
-                <div class="col-md-3 mb-2">
-                    <small class="text-muted d-block">Arena</small>
-                    <strong>{{ $wellTest->sand ?? '—' }}</strong>
-                </div>
-                <div class="col-md-3 mb-2">
-                    <small class="text-muted d-block">Estación desc.</small>
-                    <strong>{{ $wellTest->destination_station ?? '—' }}</strong>
-                </div>
                 @if ($wellTest->project)
                     <div class="col-md-3 mb-2">
                         <small class="text-muted d-block">Proyecto Asociado</small>
@@ -138,12 +130,43 @@
         </div>
     </div>
 
+    {{-- Bloque 2: Información del Pozo --}}
+    <div class="card card-outline card-primary">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-oil-can mr-1" aria-hidden="true"></i> 2. Información del Pozo</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <small class="text-muted d-block">Pozo</small>
+                    <strong>{{ $wellTest->well_name ?? '—' }}</strong>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <small class="text-muted d-block">Campo</small>
+                    <strong>{{ $wellTest->field_name ?? '—' }}</strong>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <small class="text-muted d-block">Yacimiento</small>
+                    <strong>{{ $wellTest->reservoir ?? '—' }}</strong>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <small class="text-muted d-block">Arena</small>
+                    <strong>{{ $wellTest->sand ?? '—' }}</strong>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <small class="text-muted d-block">Estación de descarga</small>
+                    <strong>{{ $wellTest->destination_station ?? '—' }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
-        {{-- Bloque 2: Condiciones Iniciales --}}
+        {{-- Bloque 3: Condiciones Iniciales --}}
         <div class="col-md-6">
             <div class="card card-outline card-info">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-tachometer-alt mr-1" aria-hidden="true"></i> 2. Condiciones Iniciales</h3>
+                    <h3 class="card-title"><i class="fas fa-tachometer-alt mr-1" aria-hidden="true"></i> 3. Condiciones Iniciales</h3>
                 </div>
                 <div class="card-body p-0">
                     <table class="table table-sm table-striped mb-0">
@@ -174,11 +197,11 @@
             </div>
         </div>
 
-        {{-- Bloque 3: Horas de la Prueba --}}
+        {{-- Bloque 4: Horas de la Prueba --}}
         <div class="col-md-6">
             <div class="card card-outline card-info">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-clock mr-1" aria-hidden="true"></i> 3. Horas de la Prueba</h3>
+                    <h3 class="card-title"><i class="fas fa-clock mr-1" aria-hidden="true"></i> 4. Horas de la Prueba</h3>
                 </div>
                 <div class="card-body p-0">
                     <table class="table table-sm table-striped mb-0">
@@ -198,10 +221,6 @@
                             <tr>
                                 <th>T. Prueba</th>
                                 <td class="text-right">{{ data_get($testHours, 'test_duration') ?? '—' }}</td>
-                            </tr>
-                            <tr>
-                                <th>Rel. Dil.</th>
-                                <td class="text-right">{{ data_get($testHours, 'dilution_ratio') ?? '—' }}</td>
                             </tr>
                         </tbody>
                     </table>

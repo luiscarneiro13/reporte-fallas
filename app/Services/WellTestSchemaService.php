@@ -110,7 +110,7 @@ class WellTestSchemaService
                             'label' => 'PC/BN',
                             'type' => 'number',
                             'mode' => 'calculated',
-                            'formula' => 'bnpd > 0 ? (qgas_form * 1000) / bnpd : 0',
+                            'formula' => 'bnpd > 0 ? qgas_form / bnpd : 0',
                             'precision' => 2,
                         ],
                         [
@@ -263,7 +263,7 @@ class WellTestSchemaService
                             'label' => 'PC/BN',
                             'type' => 'number',
                             'mode' => 'calculated',
-                            'formula' => 'bnpd > 0 ? (qgas_form * 1000) / bnpd : 0',
+                            'formula' => 'bnpd > 0 ? qgas_form / bnpd : 0',
                             'precision' => 2,
                         ],
                         [
@@ -607,7 +607,7 @@ class WellTestSchemaService
                     'label' => 'PC/BN',
                     'type' => 'number',
                     'mode' => 'calculated',
-                    'formula' => 'bnpd > 0 ? (qgas_form * 1000) / bnpd : 0',
+                    'formula' => 'bnpd > 0 ? qgas_form / bnpd : 0',
                     'precision' => 2,
                 ],
                 [

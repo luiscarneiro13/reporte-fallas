@@ -1,7 +1,7 @@
 {{-- Listado de Prueba a Pozos --}}
 @extends('adminlte::page')
-@section('title', 'Prueba a Pozos')
-@section('titleSup', 'Prueba a Pozos LUIS')
+@section('title', 'Prueba a Pozos LUIS')
+@section('titleSup', 'Prueba a Pozos')
 
 @section('content_header')
 @stop
